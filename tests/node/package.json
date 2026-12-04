@@ -1,0 +1,7 @@
+{
+  "name": "node-test",
+  "type": "commonjs",
+  "scripts": {
+    "test": "node --test"
+  }
+}

@@ -1,6 +1,6 @@
 {
-  "binaryName": "peisar-liquid",
-  "packageName": "@peisar/peisar-liquid",
+  "binaryName": "peisar-sass",
+  "packageName": "@peisar/peisar-sass",
   "targets": [
     "x86_64-apple-darwin",
     "aarch64-apple-darwin",

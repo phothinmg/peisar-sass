@@ -1,3 +1,12 @@
 {
-  "cSpell.words": ["cdylib", "emnapi", "napi", "rlib", "sasso", "serde"]
+  "cSpell.words": [
+    "cdylib",
+    "emnapi",
+    "msvc",
+    "napi",
+    "rlib",
+    "sasso",
+    "serde",
+    "wasip"
+  ]
 }
