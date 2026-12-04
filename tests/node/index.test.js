@@ -1,5 +1,5 @@
 const assert = require("node:assert/strict");
-const { mkdtemp, rm, writeFile } = require("node:fs/promises");
+const { mkdtemp, realpath, rm, writeFile } = require("node:fs/promises");
 const os = require("node:os");
 const path = require("node:path");
 const { describe, it } = require("node:test");
@@ -44,7 +44,9 @@ describe("Sass compilation", () => {
       const result = await compileSassFile(file);
 
       assert.match(result.css, new RegExp(`color: ${color};`));
-      assert.ok(result.loadedFiles.includes(file));
+      assert.ok(
+        result.loadedFiles.includes(path.toNamespacedPath(await realpath(file))),
+      );
     }
   });
 });

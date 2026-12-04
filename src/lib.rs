@@ -36,8 +36,21 @@ pub struct SassCompileResult {
     /// Serialized Source Map v3 JSON, ready to write to a `.css.map` file.
     pub source_map: String,
     /// Sorted, deduplicated entry and imported file paths referenced by the
-    /// source map.
+    /// source map, canonicalized where possible.
     pub loaded_files: Vec<String>,
+}
+
+fn source_map_files(sources: &[String]) -> Vec<String> {
+    sources
+        .iter()
+        .filter(|source| Path::new(source).is_absolute())
+        .map(|source| {
+            std::fs::canonicalize(source)
+                .unwrap_or_else(|_| PathBuf::from(source))
+                .to_string_lossy()
+                .into_owned()
+        })
+        .collect()
 }
 
 #[napi]
@@ -115,14 +128,7 @@ pub async fn compile_sass_file(
 
         // Collect the entry file and imported files that produced source-map entries.
         let mut loaded_files = vec![entry_path.to_string_lossy().into_owned()];
-        loaded_files.extend(
-            compiled
-                .source_map
-                .sources
-                .iter()
-                .filter(|source| Path::new(source).is_absolute())
-                .cloned(),
-        );
+        loaded_files.extend(source_map_files(&compiled.source_map.sources));
         loaded_files.sort();
         loaded_files.dedup();
 
@@ -190,13 +196,7 @@ pub async fn compile_sass_source(
             css.push_str(&format!("\n/*# sourceMappingURL={map_url} */\n"));
         }
 
-        let mut loaded_files: Vec<String> = compiled
-            .source_map
-            .sources
-            .iter()
-            .filter(|source| Path::new(source).is_absolute())
-            .cloned()
-            .collect();
+        let mut loaded_files = source_map_files(&compiled.source_map.sources);
         loaded_files.sort();
         loaded_files.dedup();
 
@@ -368,6 +368,32 @@ mod tests {
         let canonical_import = std::fs::canonicalize(imported).expect("canonicalize import");
 
         assert!(result.css.contains("color: blue;"));
+        assert!(
+            result
+                .loaded_files
+                .contains(&canonical_import.to_string_lossy().into_owned())
+        );
+    }
+
+    #[cfg(unix)]
+    #[test]
+    fn canonicalizes_imports_loaded_through_symlinks() {
+        let dir = TestDir::new();
+        let styles = dir.0.join("styles");
+        std::fs::create_dir_all(&styles).expect("create styles directory");
+        let imported = styles.join("_colors.scss");
+        std::fs::write(&imported, "$primary: blue;\n").expect("write imported Sass file");
+        let alias = dir.0.join("alias");
+        std::os::unix::fs::symlink(&styles, &alias).expect("create symlink");
+        let mut options = default_options();
+        options.load_paths = Some(vec![alias.to_string_lossy().into_owned()]);
+
+        let result = compile_source(
+            "@use \"colors\";\n.button { color: colors.$primary; }\n",
+            Some(options),
+        );
+        let canonical_import = std::fs::canonicalize(imported).expect("canonicalize import");
+
         assert!(
             result
                 .loaded_files
