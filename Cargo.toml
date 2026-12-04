@@ -1,7 +1,19 @@
 [package]
 name = "peisar-sass"
-version = "0.1.0"
+version = "1.0.0"
 edition = "2024"
+license = "Apache-2.0"
+repository = "https://github.com/phothinmg/peisar-sass"
+description = "Compile Sass and SCSS files to CSS for Node.js"
+readme = "README.md"
+exclude = [
+    "tests/node/**/*",
+    "scripts/**/*",
+    "gpg.sh",
+    "package.json",
+    "package-lock.json",
+    "napi.config.json"
+]
 
 [dependencies]
 napi = { version = "3", features = ["napi8", "serde-json", "async", "tokio_rt"] }
