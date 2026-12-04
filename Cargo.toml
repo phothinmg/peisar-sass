@@ -1,0 +1,19 @@
+[package]
+name = "peisar-sass"
+version = "0.1.0"
+edition = "2024"
+
+[dependencies]
+napi = { version = "3", features = ["napi8", "serde-json", "async", "tokio_rt"] }
+napi-derive = "3"
+sasso = { version = "0.22", default-features = false }
+tokio = { version = "1", features = ["rt", "rt-multi-thread"] }
+serde_json = "1.0"
+
+[build-dependencies]
+napi-build = "2"
+
+[lib]
+name = "peisar_sass"
+path = "src/lib.rs"
+crate-type = ["rlib", "cdylib"]
