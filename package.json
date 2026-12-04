@@ -31,5 +31,6 @@
   "repository": {
     "type": "git",
     "url": "git+https://github.com/phothinmg/peisar-sass.git"
-  }
+  },
+  "license": "Apache-2.0"
 }
